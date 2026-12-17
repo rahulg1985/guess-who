@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guess Who Said This? 🎭 Tap to Play</title>
+<meta name="description" content="A secret message. Everyone votes. Nobody knows who wrote it... until the reveal! Tap to join the game room and play with your group.">
+<!-- Open Graph: creative card for WhatsApp / Instagram / Telegram link previews -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Guess Who Said This?">
+<meta property="og:title" content="🎭 Guess Who Said This? — Tap to Play!">
+<meta property="og:description" content="Someone in your group wrote a secret message 🤫 Everyone votes who said it — even the author! Reveal only when all votes are in. Join the room 👇">
+<meta property="og:url" content="https://rahulg1985.github.io/guess-who/">
+<meta property="og:image" content="https://rahulg1985.github.io/guess-who/og-card.png">
+<meta property="og:image:secure_url" content="https://rahulg1985.github.io/guess-who/og-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Guess Who Said This? Secret message party game — Tap to Play">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🎭 Guess Who Said This? — Tap to Play!">
+<meta name="twitter:description" content="A secret message. Everyone votes. Who wrote it? Join the room and find out at the reveal!">
+<meta name="twitter:image" content="https://rahulg1985.github.io/guess-who/og-card.png">
+<meta name="theme-color" content="#17102e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#17102e;--card:#241a45;--card2:#2e2160;--ink:#fff;--mut:#b9aede;--acc:#ffb020;--acc2:#ff4d8d;--grn:#2ee6a8;--red:#ff5c5c;--line:rgba(255,255,255,.14)}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(900px 600px at 50% -10%,#3b2470 0%,var(--bg) 60%);color:var(--ink);min-height:100dvh}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom))}
+.logo{text-align:center;margin:8px 0 4px}
+.logo .mask{font-size:56px;line-height:1;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.logo h1{margin:6px 0 2px;font-size:32px;letter-spacing:.2px;background:linear-gradient(90deg,#ffd166,#ff4d8d,#8b7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo p{margin:0;color:var(--mut);font-size:14px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:20px 18px;margin-top:18px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.card h2{margin:0 0 6px;font-size:20px}
+.sub{color:var(--mut);font-size:14px;line-height:1.45;margin:0 0 14px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;font-weight:600}
+input[type=text],textarea{width:100%;background:#17102e;border:1.5px solid var(--line);border-radius:14px;color:#fff;font-size:17px;padding:14px;outline:none;font-family:inherit}
+input[type=text]:focus,textarea:focus{border-color:var(--acc)}
+textarea{min-height:110px;resize:vertical;line-height:1.4}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:800;cursor:pointer;margin-top:14px;transition:transform .08s,opacity .15s;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-play{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#24102e;box-shadow:0 10px 24px rgba(255,77,141,.35)}
+.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid var(--line)}
+.btn-green{background:linear-gradient(90deg,#1fd598,#2ee6a8);color:#06281c}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.err{color:var(--red);font-size:14px;min-height:18px;margin-top:10px;text-align:center}
+.how{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+.how div{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;font-size:12.5px;color:var(--mut);line-height:1.35}
+.how b{display:block;font-size:22px;margin-bottom:4px}
+.roomcode{font-size:34px;font-weight:900;letter-spacing:6px;text-align:center;background:#17102e;border:1.5px dashed rgba(255,176,32,.6);border-radius:16px;padding:14px 6px 14px 12px;color:var(--acc)}
+.players{list-style:none;margin:14px 0 0;padding:0}
+.players li{display:flex;align-items:center;gap:12px;padding:11px 12px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;margin-bottom:9px;font-size:16px;font-weight:600}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 40px;color:#17102e;font-weight:900}
+.dot{width:10px;height:10px;border-radius:50%;background:#5a4d8a;flex:0 0 10px}
+.dot.on{background:var(--grn);box-shadow:0 0 8px var(--grn)}
+.tag{margin-left:auto;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(255,176,32,.18);color:var(--acc);white-space:nowrap}
+.tag.you{background:rgba(46,230,168,.16);color:var(--grn)}
+.tag.voted{background:rgba(139,123,255,.22);color:#c6baff}
+.score{margin-left:auto;font-weight:900;color:var(--acc);white-space:nowrap}
+.secret{background:linear-gradient(160deg,#fff8ea,#ffe9f3);color:#2a1745;border-radius:20px;padding:26px 20px;text-align:center;box-shadow:0 16px 34px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.secret:before{content:"🤫";position:absolute;top:10px;left:14px;font-size:22px;opacity:.75}
+.secret:after{content:"🎭";position:absolute;bottom:10px;right:14px;font-size:22px;opacity:.75}
+.secret .q{font-size:12px;font-weight:900;letter-spacing:2px;color:#b03a6b;text-transform:uppercase}
+.secret .msg{font-size:24px;font-weight:800;line-height:1.35;margin:12px 0 4px;word-break:break-word}
+.secret .who{font-size:14px;color:#7a5a86;font-weight:700}
+.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.vote-btn{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:2px solid var(--line);color:#fff;border-radius:16px;padding:13px 12px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;text-align:left;transition:transform .08s}
+.vote-btn:active{transform:scale(.97)}
+.vote-btn.sel{border-color:var(--acc);background:rgba(255,176,32,.16)}
+.vote-btn:disabled{opacity:.75;cursor:default}
+.vote-btn .av{width:34px;height:34px;flex-basis:34px;font-size:16px}
+.progress{height:12px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin-top:14px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:999px;transition:width .5s}
+.center{text-align:center}.mut{color:var(--mut);font-size:14px;line-height:1.5}
+.big-emoji{font-size:64px;text-align:center;line-height:1.15}
+.flip{animation:flip .7s ease}
+@keyframes flip{0%{transform:rotateX(90deg);opacity:0}100%{transform:rotateX(0);opacity:1}}
+.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+.result-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:13px;margin-bottom:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:15px}
+.result-row .pts{margin-left:auto;font-weight:900;color:var(--grn);white-space:nowrap}
+.result-row .pts.zero{color:var(--mut)}
+.pulse{animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#fff;color:#24102e;font-weight:800;font-size:15px;padding:13px 20px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-top:14px;color:var(--mut);font-size:13px;font-weight:700}
+.pill{background:rgba(255,255,255,.08);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.linkbox{display:flex;gap:8px;margin-top:12px}
+.linkbox input{flex:1;font-size:13px;padding:12px}
+.linkbox button{flex:0 0 auto;border:0;border-radius:14px;padding:0 18px;font-weight:800;background:var(--acc);color:#24102e;cursor:pointer;font-family:inherit}
+.hidden{display:none!important}
+footer{text-align:center;color:#6f619e;font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">
+    <div class="mask">🎭</div>
+    <h1>Guess Who Said This?</h1>
+    <p>A secret message. Everyone votes. One big reveal.</p>
+  </div>
+  <div id="app"></div>
+  <footer>Free party game • No app, no sign-up • Works inside WhatsApp &amp; Instagram</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const DB="https://azul-game-f39fb-default-rtdb.firebaseio.com";
+const COLORS=["#ffb020","#ff4d8d","#2ee6a8","#8b7bff","#4dc9ff","#ff7a59","#c6ff4d","#ff4dd2","#4dffdb","#ffd24d"];
+const FACES=["🦊","🐼","🦁","🐸","🦉","🐯","🦄","🐙","🦋","🐳"];
+const $=s=>document.querySelector(s);
+const app=$("#app");
+let toastT=null;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600);}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function uid(){return "p"+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);}
+function roomCode(){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
+const enc=s=>btoa(unescape(encodeURIComponent(s))).split("").reverse().join("");
+const dec=s=>{try{return decodeURIComponent(escape(atob(String(s).split("").reverse().join(""))));}catch(e){return "";}};
+
+let me={id:localStorage.getItem("gw-pid")||"",name:localStorage.getItem("gw-name")||""};
+if(!me.id){me.id=uid();localStorage.setItem("gw-pid",me.id);}
+let code=(new URLSearchParams(location.search).get("room")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+let room=null,pollTimer=null,lastPhase="",myVoteLocal=null,writingDraft="";
+
+async function dbGet(path){
+  const r=await fetch(DB+"/"+path+".json");
+  if(!r.ok)throw new Error("db "+r.status);
+  return r.json();
+}
+async function dbPut(path,data){
+  const r=await fetch(DB+"/"+path+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  if(!r.ok)throw new Error("db "+r.status);
+  return r.json();
+}
+async function dbPatch(path,data){
+  const r=await fetch(DB+"/"+path+".json",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  if(!r.ok)throw new Error("db "+r.status);
+  return r.json();
+}
+const roomPath=()=>"rooms/guesswho-"+code;
+function shareLink(){return location.origin+location.pathname+"?room="+code;}
+function playersArr(){return Object.entries(room?.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));}
+function isHost(){return room&&room.hostId===me.id;}
+function authorId(){return room?.authorEnc?dec(room.authorEnc):"";}
+function avatar(p,i){return `<span class="av" style="background:${p.color||COLORS[i%COLORS.length]}">${p.face||FACES[i%FACES.length]}</span>`;}
+
+/* ---------- HOME / JOIN ---------- */
+function viewHome(err=""){
+  stopPoll();room=null;
+  app.innerHTML=`
+  <div class="card pop">
+    <h2>${code?"🎉 You're invited to a game room!":"Create a game room"}</h2>
+    <p class="sub">${code?`Room <b style="color:var(--acc)">${esc(code)}</b> — enter your name and tap Play. Someone will post a secret message… can you guess who?`:"Create a room, share the link in your WhatsApp / Instagram group, and let the guessing begin!"}</p>
+    <label>Your name</label>
+    <input type="text" id="name" maxlength="24" placeholder="e.g. Rahul" value="${esc(me.name)}" autocomplete="name">
+    ${code?"":`<label>Room code (only if a friend shared one)</label><input type="text" id="joincode" maxlength="6" placeholder="ABC123" style="text-transform:uppercase">`}
+    <button class="btn btn-play" id="go">${code?"▶️ Play — Join Room":"🎭 Create Room & Get Link"}</button>
+    ${code?"":`<button class="btn btn-ghost" id="joinbtn">Join with Room Code</button>`}
+    <div class="err" id="err">${esc(err)}</div>
+    <div class="how">
+      <div><b>🤫</b>One player secretly writes a message</div>
+      <div><b>🗳️</b>Everyone votes who wrote it — even the author!</div>
+      <div><b>🎉</b>All votes in? The author is revealed!</div>
+    </div>
+  </div>`;
+  const nameEl=$("#name");nameEl.focus();
+  const go=async(joinOnly)=>{
+    const name=nameEl.value.trim();
+    if(!name){$("#err").textContent="Please enter your name first.";nameEl.focus();return;}
+    me.name=name;localStorage.setItem("gw-name",name);
+    const btn=$("#go");btn.disabled=true;btn.textContent="One moment…";
+    try{
+      if(code||joinOnly){
+        if(joinOnly){code=($("#joincode").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(code.length<4)throw new Error("Enter the 6-letter room code.");}
+        const existing=await dbGet(roomPath());
+        if(!existing)throw new Error("Room not found. Check the link/code with your friend.");
+        room=existing;
+        await joinRoom();
+      }else{
+        code=roomCode();
+        room={hostId:me.id,createdAt:Date.now(),phase:"lobby",round:0,players:{},votes:{},message:"",authorEnc:""};
+        await dbPut(roomPath(),room);
+        history.replaceState(null,"","?room="+code);
+        await joinRoom();
+      }
+      startPoll();render();
+    }catch(e){$("#err").textContent=e.message||"Something went wrong. Try again.";btn.disabled=false;btn.textContent=code?"▶️ Play — Join Room":"🎭 Create Room & Get Link";}
+  };
+  $("#go").onclick=()=>go(false);
+  const jb=$("#joinbtn");if(jb)jb.onclick=()=>go(true);
+  nameEl.onkeydown=e=>{if(e.key==="Enter")go(false);};
+}
+
+async function joinRoom(){
+  const ps=playersArr();
+  const existing=room.players?.[me.id];
+  const idx=existing?ps.findIndex(p=>p.id===me.id):ps.length;
+  const p={name:me.name,color:existing?.color||COLORS[idx%COLORS.length],face:existing?.face||FACES[idx%FACES.length],
+           score:existing?.score||0,joinedAt:existing?.joinedAt||Date.now(),lastSeen:Date.now()};
+  await dbPatch(roomPath()+"/players/"+me.id,p);
+  if(!room.players)room.players={};
+  room.players[me.id]=p;
+}
+
+/* ---------- POLLING / PRESENCE ---------- */
+function startPoll(){
+  stopPoll();
+  pollTimer=setInterval(async()=>{
+    if(!code)return;
+    try{
+      const fresh=await dbGet(roomPath());
+      if(fresh){room=fresh;maybeAutoReveal();render();}
+    }catch(e){}
+  },1600);
+  setInterval(()=>{if(code&&room?.players?.[me.id])dbPatch(roomPath()+"/players/"+me.id,{lastSeen:Date.now()}).catch(()=>{});},12000);
+}
+function stopPoll(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;}
+
+async function maybeAutoReveal(){
+  if(!room||room.phase!=="voting")return;
+  const voters=room.voterIds||[];
+  const votes=room.votes||{};
+  if(voters.length&&voters.every(id=>votes[id]))await doReveal(false);
+}
+
+async function doReveal(force){
+  if(!room||room.phase!=="voting")return;
+  const author=authorId();
+  const votes=room.votes||{};
+  const voters=room.voterIds||playersArr().map(p=>p.id);
+  const gains={};
+  let fooled=0;
+  voters.forEach(id=>{
+    if(id===author){gains[id]=0;return;}
+    if(votes[id]===author)gains[id]=100;
+    else{gains[id]=0;if(votes[id])fooled++;}
+  });
+  gains[author]=(gains[author]||0)+fooled*40;
+  // Claim the reveal with an ETag conditional write so scoring happens once.
+  try{
+    const r=await fetch(DB+"/"+roomPath()+".json",{headers:{"X-Firebase-ETag":"true"}});
+    const etag=r.headers.get("ETag");
+    const cur=await r.json();
+    if(!cur||cur.phase!=="voting")return;
+    const updated=JSON.parse(JSON.stringify(cur));
+    updated.phase="revealed";updated.gains=gains;updated.revealedAt=Date.now();
+    Object.entries(gains).forEach(([id,g])=>{if(updated.players?.[id])updated.players[id].score=(updated.players[id].score||0)+g;});
+    const w=await fetch(DB+"/"+roomPath()+".json",{method:"PUT",headers:{"Content-Type":"application/json","if-match":etag},body:JSON.stringify(updated)});
+    if(w.ok){room=updated;render();}
+  }catch(e){}
+}
+
+/* ---------- RENDER ---------- */
+function render(){
+  if(!room){viewHome();return;}
+  const ps=playersArr();
+  if(!room.players?.[me.id]){ // joined link but not in room yet (e.g. refresh)
+    viewHome();return;
+  }
+  const phase=room.phase||"lobby";
+  // Don't re-render under the author's fingers while they type (polling would steal focus).
+  if(phase===lastPhase&&phase==="writing"&&document.activeElement?.id==="msg")return;
+  if(phase!==lastPhase){lastPhase=phase;myVoteLocal=null;}
+  const top=`<div class="topbar"><span class="pill">Room ${esc(code)}</span><span class="pill">${room.round?("Round "+room.round):"Lobby"} • ${ps.length} player${ps.length===1?"":"s"}</span></div>`;
+  if(phase==="lobby")app.innerHTML=top+viewLobby(ps);
+  else if(phase==="writing")app.innerHTML=top+viewWriting(ps);
+  else if(phase==="voting")app.innerHTML=top+viewVoting(ps);
+  else if(phase==="revealed")app.innerHTML=top+viewRevealed(ps);
+  bind(ps);
+}
+
+function playerList(ps,opts={}){
+  const votes=room.votes||{};
+  return `<ul class="players">${ps.map((p,i)=>{
+    const online=Date.now()-(p.lastSeen||0)<35000;
+    let right="";
+    if(opts.scores)right=`<span class="score">${p.score||0} pts</span>`;
+    else if(opts.votes)right=votes[p.id]?`<span class="tag voted">✓ voted</span>`:`<span class="tag" style="background:rgba(255,255,255,.07);color:var(--mut)">thinking…</span>`;
+    else right=`${room.hostId===p.id?'<span class="tag">HOST</span>':""}${p.id===me.id?'<span class="tag you">YOU</span>':""}`;
+    return `<li>${avatar(p,i)}<span>${esc(p.name)}</span><span class="dot ${online?"on":""}" title="${online?"online":"away"}"></span>${right}</li>`;
+  }).join("")}</ul>`;
+}
+function scoreboard(ps){
+  const sorted=[...ps].sort((a,b)=>(b.score||0)-(a.score||0));
+  return `<div class="card"><h2>🏆 Scoreboard</h2>${playerList(sorted,{scores:true})}</div>`;
+}
+
+function viewLobby(ps){
+  const link=shareLink();
+  const shareText=encodeURIComponent("🎭 Guess Who Said This? Someone will post a secret message — guess who wrote it! Tap to join our game room: "+link);
+  return `<div class="card pop">
+    <h2>🎉 Game Room Ready!</h2>
+    <p class="sub">Share this link in your WhatsApp / Instagram group. Friends tap it, enter their name, and they're in — no app needed.</p>
+    <div class="roomcode">${esc(code)}</div>
+    <div class="linkbox"><input type="text" readonly value="${esc(link)}" id="linkin"><button id="copybtn">Copy</button></div>
+    <div class="row">
+      <button class="btn btn-green" id="wabtn">💬 WhatsApp</button>
+      <button class="btn btn-ghost" id="sharebtn">📤 Share</button>
+    </div>
+    <h2 style="margin-top:20px">Players joined (${ps.length})</h2>
+    ${playerList(ps)}
+    ${isHost()
+      ?`<button class="btn btn-play" id="startbtn" ${ps.length<2?"disabled":""}>${ps.length<2?"Waiting for friends to join…":"▶️ Start Game"}</button>
+        <p class="mut center" style="margin-top:10px">Best with 3–10 players. The game secretly picks who writes first — even you won't know!</p>`
+      :`<p class="mut center pulse" style="margin-top:16px">⏳ Waiting for the host to start the game…</p>`}
+  </div>${room.round?scoreboard(ps):""}`;
+}
+
+function viewWriting(ps){
+  const mine=authorId()===me.id;
+  if(mine){
+    return `<div class="card pop">
+      <div class="big-emoji">🤫</div>
+      <h2 class="center">It's YOU! Write a secret message</h2>
+      <p class="sub center">Nobody knows you were picked. Write something funny, a confession, a compliment, a memory — then everyone guesses who said it. You vote too, so bluff well! 😏</p>
+      <textarea id="msg" maxlength="280" placeholder="Type your secret message…">${esc(writingDraft)}</textarea>
+      <button class="btn btn-play" id="sendmsg">🕵️ Post Secretly</button>
+      <div class="err" id="err"></div>
+    </div>`;
+  }
+  return `<div class="card pop center">
+    <div class="big-emoji pulse">✍️</div>
+    <h2>Someone is writing a secret message…</h2>
+    <p class="sub">One player was secretly picked. It could be anyone. Get ready to guess!</p>
+    ${playerList(ps)}
+  </div>`;
+}
+
+function viewVoting(ps){
+  const votes=room.votes||{};
+  const voters=room.voterIds||ps.map(p=>p.id);
+  const inRoom=ps.filter(p=>voters.includes(p.id));
+  const votedCount=voters.filter(id=>votes[id]).length;
+  const myVote=votes[me.id]||myVoteLocal;
+  const iAmVoter=voters.includes(me.id);
+  const allVoted=votedCount>=voters.length&&voters.length>0;
+  return `<div class="card pop">
+    <div class="secret">
+      <div class="q">🤫 Secret Message</div>
+      <div class="msg">“${esc(room.message)}”</div>
+      <div class="who">— who said this?</div>
+    </div>
+    ${iAmVoter?`
+      <h2 style="margin-top:18px">${myVote?"✅ Your vote is locked in":"🗳️ Who do you think wrote it?"}</h2>
+      <p class="sub">Everyone votes — including the author, so no one can hide by not voting!</p>
+      <div class="vote-grid">${inRoom.map((p,i)=>`
+        <button class="vote-btn ${myVote===p.id?"sel":""}" data-vote="${p.id}" ${myVote?"disabled":""}>${avatar(p,ps.indexOf(p))}<span>${esc(p.name)}${p.id===me.id?" (you)":""}</span></button>`).join("")}
+      </div>`
+    :`<p class="mut center" style="margin-top:16px">You joined mid-round — you'll vote from the next round. Watch the reveal! 👀</p>`}
+    <div class="progress"><i style="width:${voters.length?Math.round(votedCount/voters.length*100):0}%"></i></div>
+    <p class="mut center" style="margin-top:8px"><b style="color:#fff">${votedCount} of ${voters.length}</b> voted ${allVoted?"— revealing… 🎉":"— reveal unlocks when everyone has voted"}</p>
+    ${playerList(inRoom,{votes:true})}
+    ${isHost()&&!allVoted?`<button class="btn btn-ghost" id="forcebtn">Host: Reveal anyway (someone is away)</button>`:""}
+  </div>`;
+}
+
+function viewRevealed(ps){
+  const author=authorId();
+  const authorP=ps.find(p=>p.id===author);
+  const votes=room.votes||{};
+  const gains=room.gains||{};
+  const voters=(room.voterIds||[]).filter(id=>ps.some(p=>p.id===id));
+  const correct=voters.filter(id=>id!==author&&votes[id]===author);
+  const fooled=voters.filter(id=>id!==author&&votes[id]&&votes[id]!==author);
+  const nameOf=id=>esc(ps.find(p=>p.id===id)?.name||"Someone");
+  return `<div class="card pop">
+    <div class="secret flip">
+      <div class="q">🎉 The Reveal</div>
+      <div class="msg">“${esc(room.message)}”</div>
+      <div class="who" style="font-size:18px;color:#2a1745">— said by <b>${authorP?esc(authorP.name):"?"}</b> ${authorP?authorP.face:""}${author===me.id?" (that's you! 😏)":""}</div>
+    </div>
+    <p class="mut center" style="margin-top:14px">${correct.length?`🕵️ ${correct.map(nameOf).join(", ")} guessed it right! (+100 each)`:"😱 Nobody guessed it!"}${fooled.length?`<br>🎭 ${authorP?esc(authorP.name):"The author"} fooled ${fooled.length} player${fooled.length===1?"":"s"} (+${fooled.length*40} bluff bonus)`:""}</p>
+    <h2 style="margin-top:16px">How everyone voted</h2>
+    ${voters.map(id=>{
+      const p=ps.find(x=>x.id===id);const g=gains[id]||0;
+      const label=id===author?`🎭 the author — voted for ${votes[id]?nameOf(votes[id]):"—"} (bluff!)`:`voted for ${votes[id]?nameOf(votes[id]):"—"} ${votes[id]===author?"✅":"❌"}`;
+      return `<div class="result-row">${avatar(p,ps.indexOf(p))}<span><b>${esc(p.name)}</b><br><span class="mut" style="font-size:13px">${label}</span></span><span class="pts ${g?"":"zero"}">+${g}</span></div>`;
+    }).join("")}
+    ${isHost()
+      ?`<button class="btn btn-play" id="nextbtn">▶️ Next Round</button><button class="btn btn-ghost" id="lobbybtn">Back to Lobby</button>`
+      :`<p class="mut center pulse" style="margin-top:14px">⏳ Waiting for the host to start the next round…</p>`}
+  </div>${scoreboard(ps)}`;
+}
+
+/* ---------- ACTIONS ---------- */
+async function startRound(){
+  const ps=playersArr();
+  if(ps.length<2){toast("Need at least 2 players");return;}
+  const author=ps[Math.floor(Math.random()*ps.length)];
+  await dbPatch(roomPath(),{phase:"writing",round:(room.round||0)+1,authorEnc:enc(author.id),message:"",votes:{},voterIds:ps.map(p=>p.id),gains:{}});
+  writingDraft="";
+  room=await dbGet(roomPath());render();
+}
+function bind(ps){
+  const copy=$("#copybtn");
+  if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(shareLink());toast("Link copied! Paste it in your group 💬");}catch(e){$("#linkin").select();document.execCommand("copy");toast("Link copied!");}};
+  const wa=$("#wabtn");
+  if(wa)wa.onclick=()=>{window.open("https://wa.me/?text="+encodeURIComponent("🎭 Guess Who Said This? Someone will post a secret message — guess who wrote it! Tap to join our game room: "+shareLink()),"_blank");};
+  const sh=$("#sharebtn");
+  if(sh)sh.onclick=async()=>{
+    const data={title:"🎭 Guess Who Said This?",text:"Someone will post a secret message — guess who wrote it! Join our game room:",url:shareLink()};
+    if(navigator.share){try{await navigator.share(data);}catch(e){}}
+    else{try{await navigator.clipboard.writeText(data.text+" "+data.url);toast("Copied! Paste it anywhere 📤");}catch(e){toast("Copy the link above to share");}}
+  };
+  const start=$("#startbtn");if(start)start.onclick=()=>startRound().catch(()=>toast("Could not start — check connection"));
+  const next=$("#nextbtn");if(next)next.onclick=()=>startRound().catch(()=>toast("Could not start — check connection"));
+  const lobby=$("#lobbybtn");
+  if(lobby)lobby.onclick=async()=>{await dbPatch(roomPath(),{phase:"lobby",message:"",votes:{},authorEnc:""});room=await dbGet(roomPath());render();};
+  const msg=$("#msg");
+  if(msg)msg.oninput=()=>{writingDraft=msg.value;};
+  const send=$("#sendmsg");
+  if(send)send.onclick=async()=>{
+    const text=($("#msg").value||"").trim();
+    if(!text){$("#err").textContent="Write something first — make it juicy! 🤫";return;}
+    send.disabled=true;send.textContent="Posting secretly…";
+    try{
+      await dbPatch(roomPath(),{message:text,phase:"voting",votes:{}});
+      writingDraft="";room=await dbGet(roomPath());render();
+    }catch(e){send.disabled=false;send.textContent="🕵️ Post Secretly";$("#err").textContent="Could not post — check connection and retry.";}
+  };
+  document.querySelectorAll("[data-vote]").forEach(b=>{
+    b.onclick=async()=>{
+      const target=b.getAttribute("data-vote");
+      myVoteLocal=target;render();
+      try{
+        await dbPatch(roomPath()+"/votes",{[me.id]:target});
+        room=await dbGet(roomPath());await maybeAutoReveal();render();
+      }catch(e){myVoteLocal=null;toast("Vote failed — try again");render();}
+    };
+  });
+  const force=$("#forcebtn");
+  if(force)force.onclick=async()=>{force.disabled=true;await doReveal(true);};
+}
+
+/* ---------- BOOT ---------- */
+(async function boot(){
+  if(code){
+    try{
+      const existing=await dbGet(roomPath());
+      if(existing&&existing.players?.[me.id]&&me.name){
+        room=existing;await joinRoom();startPoll();render();return;
+      }
+      if(!existing){viewHome("That room doesn't exist anymore — create a new one below.");code="";history.replaceState(null,"",location.pathname);return;}
+    }catch(e){}
+  }
+  viewHome();
+})();
+</script>
+</body>
+</html>
