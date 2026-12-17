@@ -127,7 +127,7 @@ const dec=s=>{try{return decodeURIComponent(escape(atob(String(s).split("").reve
 let me={id:localStorage.getItem("gw-pid")||"",name:localStorage.getItem("gw-name")||""};
 if(!me.id){me.id=uid();localStorage.setItem("gw-pid",me.id);}
 let code=(new URLSearchParams(location.search).get("room")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-let room=null,pollTimer=null,lastPhase="",myVoteLocal=null,writingDraft="";
+let room=null,pollTimer=null,presenceTimer=null,lastPhase="",lastRenderSig="",myVoteLocal=null,writingDraft="";
 
 async function dbGet(path){
   const r=await fetch(DB+"/"+path+".json");
@@ -153,7 +153,7 @@ function avatar(p,i){return `<span class="av" style="background:${p.color||COLOR
 
 /* ---------- HOME / JOIN ---------- */
 function viewHome(err=""){
-  stopPoll();room=null;
+  stopPoll();room=null;lastPhase="";lastRenderSig="";
   app.innerHTML=`
   <div class="card pop">
     <h2>${code?"🎉 You're invited to a game room!":"Create a game room"}</h2>
@@ -219,9 +219,9 @@ function startPoll(){
       if(fresh){room=fresh;maybeAutoReveal();render();}
     }catch(e){}
   },1600);
-  setInterval(()=>{if(code&&room?.players?.[me.id])dbPatch(roomPath()+"/players/"+me.id,{lastSeen:Date.now()}).catch(()=>{});},12000);
+  presenceTimer=setInterval(()=>{if(code&&room?.players?.[me.id])dbPatch(roomPath()+"/players/"+me.id,{lastSeen:Date.now()}).catch(()=>{});},12000);
 }
-function stopPoll(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;}
+function stopPoll(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;if(presenceTimer)clearInterval(presenceTimer);presenceTimer=null;}
 
 async function maybeAutoReveal(){
   if(!room||room.phase!=="voting")return;
@@ -258,6 +258,15 @@ async function doReveal(force){
 }
 
 /* ---------- RENDER ---------- */
+// Signature of everything that affects what's on screen. Polls that return
+// unchanged state must NOT touch the DOM: rebuilding innerHTML every poll
+// restarted the .pop/.flip animations and made the page flicker on iPhone.
+// lastSeen is bucketed to online/away so presence heartbeats don't churn either.
+function renderSig(ps){
+  const players=ps.map(p=>[p.id,p.name,p.color,p.face,p.score||0,Date.now()-(p.lastSeen||0)<35000?1:0]);
+  return JSON.stringify([code,me.id,room.phase,room.round,room.hostId,room.message,room.authorEnc,
+    room.votes||{},room.voterIds||[],room.gains||{},players,myVoteLocal]);
+}
 function render(){
   if(!room){viewHome();return;}
   const ps=playersArr();
@@ -265,14 +274,24 @@ function render(){
     viewHome();return;
   }
   const phase=room.phase||"lobby";
-  // Don't re-render under the author's fingers while they type (polling would steal focus).
-  if(phase===lastPhase&&phase==="writing"&&document.activeElement?.id==="msg")return;
-  if(phase!==lastPhase){lastPhase=phase;myVoteLocal=null;}
+  const phaseChanged=phase!==lastPhase;
+  if(phaseChanged){lastPhase=phase;myVoteLocal=null;}
+  // Nothing visible changed since last render -> leave DOM (and animations) alone.
+  const sig=renderSig(ps);
+  if(sig===lastRenderSig)return;
+  // Don't re-render under the author's fingers while they type (would steal focus/caret).
+  if(!phaseChanged&&phase==="writing"&&document.activeElement?.id==="msg")return;
+  lastRenderSig=sig;
   const top=`<div class="topbar"><span class="pill">Room ${esc(code)}</span><span class="pill">${room.round?("Round "+room.round):"Lobby"} • ${ps.length} player${ps.length===1?"":"s"}</span></div>`;
-  if(phase==="lobby")app.innerHTML=top+viewLobby(ps);
-  else if(phase==="writing")app.innerHTML=top+viewWriting(ps);
-  else if(phase==="voting")app.innerHTML=top+viewVoting(ps);
-  else if(phase==="revealed")app.innerHTML=top+viewRevealed(ps);
+  let html="";
+  if(phase==="lobby")html=top+viewLobby(ps);
+  else if(phase==="writing")html=top+viewWriting(ps);
+  else if(phase==="voting")html=top+viewVoting(ps);
+  else if(phase==="revealed")html=top+viewRevealed(ps);
+  // Entrance animations only on a real phase change, not on in-phase updates
+  // (a new vote / player joining must not replay pop/flip).
+  if(!phaseChanged)html=html.replace(/class="card pop"/g,'class="card"').replace(/class="secret flip"/g,'class="secret"');
+  app.innerHTML=html;
   bind(ps);
 }
 
